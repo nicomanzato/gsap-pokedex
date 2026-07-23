@@ -9,8 +9,22 @@ export type Pokemon = {
   artwork: string;
   types: string[];
   total: number; // sum of base stats
+  stats: { label: string; value: number }[]; // the six base stats
+  abilities: string[];
+  cry: string; // audio URL (.ogg)
+  height: number; // metres
+  weight: number; // kilograms
   genus: string; // category, e.g. "Seed Pokémon"
   flavor: string; // official Pokédex description
+};
+
+const STAT_LABELS: Record<string, string> = {
+  hp: "HP",
+  attack: "ATK",
+  defense: "DEF",
+  "special-attack": "SpA",
+  "special-defense": "SpD",
+  speed: "SPD",
 };
 
 // Prefer the English entry, fall back to Spanish if missing.
@@ -58,6 +72,18 @@ export async function getPokemon(): Promise<Pokemon[]> {
           (sum: number, s: { base_stat: number }) => sum + s.base_stat,
           0,
         ),
+        stats: d.stats.map(
+          (s: { base_stat: number; stat: { name: string } }) => ({
+            label: STAT_LABELS[s.stat.name] ?? s.stat.name,
+            value: s.base_stat,
+          }),
+        ),
+        abilities: d.abilities.map(
+          (a: { ability: { name: string } }) => a.ability.name,
+        ),
+        cry: d.cries?.latest ?? "",
+        height: d.height / 10, // decimetres → m
+        weight: d.weight / 10, // hectograms → kg
         genus: pickLang<{ genus: string; language: { name: string } }>(
           s.genera,
         )?.genus ?? "",

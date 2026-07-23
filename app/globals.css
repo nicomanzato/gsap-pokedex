@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0b14;
-  --foreground: #ededf2;
+  --background: #0a0f0d; /* LCD screen, near-black with a green cast */
+  --screen-2: #0e1512; /* raised panels */
+  --foreground: #eaf0e6; /* screen text */
+  --lcd: #9fe870; /* phosphor-green readout */
+  --dex-red: #e3350d; /* Pokédex device red */
+  --dex-red-2: #b3200a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-screen-2: var(--screen-2);
+  --color-lcd: var(--lcd);
+  --color-dex-red: var(--dex-red);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -21,9 +28,103 @@
   color: transparent;
 }
 
+/* Phosphor-green monospace readout — the LCD "data" voice of the device. */
+.lcd {
+  font-family: var(--font-mono), monospace;
+  color: var(--lcd);
+  letter-spacing: 0.06em;
+}
+
+/* Device status bar: the red casing strip that carries the lens + LEDs. */
+.dex-bar {
+  background: linear-gradient(var(--dex-red), var(--dex-red-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 24px rgba(227, 53, 13, 0.25);
+}
+
+/* The iconic blue camera lens. Size is set by the component (DexLens). */
+.dex-lens {
+  position: relative;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 30%,
+    #eaf6ff 0 6%,
+    #6fb7ff 28%,
+    #1e6fd0 68%,
+    #0a3f86 100%
+  );
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.18),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.45);
+  flex: none;
+}
+.dex-lens::after {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.85);
+  filter: blur(0.5px);
+}
+
+/* Status LEDs. */
+.dex-led {
+  height: 0.7rem;
+  width: 0.7rem;
+  border-radius: 9999px;
+  flex: none;
+}
+.dex-led--red {
+  background: #ff5a4d;
+  box-shadow: 0 0 6px #ff5a4d;
+  animation: led-blink 1.6s ease-in-out infinite;
+}
+.dex-led--yellow {
+  background: #ffd23f;
+  box-shadow: 0 0 5px rgba(255, 210, 63, 0.6);
+}
+.dex-led--green {
+  background: #5ce07a;
+  box-shadow: 0 0 5px rgba(92, 224, 122, 0.6);
+}
+@keyframes led-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Faint CRT/LCD scanlines over the whole screen. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dex-led--red {
+    animation: none;
+  }
+}
+
 body {
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(99, 102, 241, 0.15), transparent 60%) no-repeat,
+    radial-gradient(1200px 600px at 50% -10%, rgba(159, 232, 112, 0.07), transparent 60%) no-repeat,
     var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
